@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinTrack Pro</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    />
+
+    <!-- Chart JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+
+  <body>
+    <div id="authContainer">
+      <div class="left-panel">
+        <h1>💰 FinTrack Pro</h1>
+
+        <p>Track your income and expenses professionally.</p>
+      </div>
+
+      <div class="right-panel">
+        <!-- Login -->
+
+        <div id="loginForm">
+          <h2>Login</h2>
+
+          <input type="email" id="loginEmail" placeholder="Email" />
+
+          <input type="password" id="loginPassword" placeholder="Password" />
+
+          <button onclick="login()">Login</button>
+
+          <p>
+            Don't have an account?
+
+            <a href="#" onclick="showRegister()"> Register </a>
+          </p>
+        </div>
+
+        <!-- Register -->
+
+        <div id="registerForm" style="display: none">
+          <h2>Create Account</h2>
+
+          <input type="text" id="registerName" placeholder="Full Name" />
+
+          <input type="email" id="registerEmail" placeholder="Email" />
+
+          <input type="password" id="registerPassword" placeholder="Password" />
+
+          <button onclick="register()">Register</button>
+
+          <p>
+            Already have an account?
+
+            <a href="#" onclick="showLogin()"> Login </a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="dashboard" style="display: none">
+      <!-- Sidebar -->
+
+      <div class="sidebar">
+        <h2>💰 FinTrack</h2>
+
+        <ul>
+          <li class="active">
+            <i class="fa fa-house"></i>
+
+            Dashboard
+          </li>
+
+          <li onclick="openSettings()">
+            <i class="fa fa-user"></i>
+
+            Profile
+          </li>
+
+          <li onclick="toggleDarkMode()">
+            <i class="fa fa-moon"></i>
+
+            Dark Mode
+          </li>
+
+          <li onclick="logout()">
+            <i class="fa fa-right-from-bracket"></i>
+
+            Logout
+          </li>
+        </ul>
+      </div>
+
+      <!-- Main -->
+
+      <div class="main">
+        <div class="topbar">
+          <h2 id="welcomeText">Welcome</h2>
+
+          <button onclick="openModal()">+ Add Transaction</button>
+        </div>
+
+        <!-- Cards -->
+
+        <div class="cards">
+          <div class="card balance">
+            <h3>Balance</h3>
+
+            <h1 id="balance">₹0</h1>
+          </div>
+
+          <div class="card income">
+            <h3>Income</h3>
+
+            <h1 id="income">₹0</h1>
+          </div>
+
+          <div class="card expense">
+            <h3>Expense</h3>
+
+            <h1 id="expense">₹0</h1>
+          </div>
+        </div>
+
+        <!-- Search -->
+
+        <div class="controls">
+          <input
+            type="text"
+            id="search"
+            placeholder="Search transaction..."
+            onkeyup="loadTransactions()"
+          />
+
+          <select id="filter" onchange="loadTransactions()">
+            <option>All</option>
+
+            <option>Income</option>
+
+            <option>Expense</option>
+          </select>
+
+          <select id="currency" onchange="changeCurrency()">
+            <option value="₹">INR (₹)</option>
+
+            <option value="$">USD ($)</option>
+
+            <option value="€">EUR (€)</option>
+
+            <option value="£">GBP (£)</option>
+
+            <option value="¥">JPY (¥)</option>
+          </select>
+        </div>
+
+        <!-- Analytics -->
+
+        <div class="analytics">
+          <div class="chart-card">
+            <h2>Cash Flow</h2>
+
+            <canvas id="cashChart"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <h2>Expense Categories</h2>
+
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Statistics -->
+
+        <div class="stats">
+          <div class="mini-card">
+            <h3>Total Transactions</h3>
+
+            <h2 id="totalTransactions">0</h2>
+          </div>
+
+          <div class="mini-card">
+            <h3>Largest Expense</h3>
+
+            <h2 id="largestExpense">₹0</h2>
+          </div>
+
+          <div class="mini-card">
+            <h3>Top Category</h3>
+
+            <h2 id="topCategory">-</h2>
+          </div>
+        </div>
+
+        <!-- Transactions -->
+
+        <div class="table-box">
+          <h2>Transactions</h2>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+
+                <th>Category</th>
+
+                <th>Amount</th>
+
+                <th>Type</th>
+
+                <th>Date</th>
+
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="transactionTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="transactionModal">
+      <div class="modal-content">
+        <h2>Transaction</h2>
+
+        <input type="hidden" id="editId" />
+
+        <input type="text" id="title" placeholder="Title" />
+
+        <input type="number" id="amount" placeholder="Amount" />
+
+        <select id="type">
+          <option>Income</option>
+          <option>Expense</option>
+        </select>
+
+        <select id="category">
+          <option>Salary</option>
+          <option>Food</option>
+          <option>Shopping</option>
+          <option>Bills</option>
+          <option>Travel</option>
+          <option>Health</option>
+          <option>Entertainment</option>
+          <option>Other</option>
+        </select>
+
+        <input type="date" id="date" />
+
+        <div class="modal-buttons">
+          <button onclick="saveTransaction()">Save</button>
+
+          <button onclick="closeModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+      <div class="modal-content">
+        <h2>Profile Settings</h2>
+
+        <input type="text" id="profileName" placeholder="Name" />
+
+        <input type="email" id="profileEmail" disabled />
+
+        <select id="profileCurrency">
+          <option value="₹">INR</option>
+
+          <option value="$">USD</option>
+
+          <option value="€">EUR</option>
+
+          <option value="£">GBP</option>
+
+          <option value="¥">JPY</option>
+        </select>
+
+        <div class="modal-buttons">
+          <button onclick="saveProfile()">Save Profile</button>
+
+          <button onclick="closeSettings()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast">Saved Successfully</div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
